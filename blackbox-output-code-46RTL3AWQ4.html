@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gerador de Vídeos de IA: Lutas Épicas de Personagens</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+  />
+  <style>
+    body {
+      font-family: "Arial", sans-serif;
+      background: linear-gradient(to right, #0f0f0f, #2c1810, #0f0f0f);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hero {
+      background: url("https://placehold.co/1920x1080/ffaa00/black?text=Epic+Arena+Showdown+-+Battle+Lights")
+        center/cover no-repeat;
+      height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      animation: fadeIn 2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-control {
+      transition: box-shadow 0.3s ease;
+    }
+
+    .form-control:focus {
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      border-color: #ffd700;
+    }
+
+    .generate-btn {
+      background: linear-gradient(135deg, #ffd700, #ff6b35);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .generate-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(255, 215, 0, 0.5);
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      background: url("https://placehold.co/800x500/aa0000/black?text=Epic+Fight+Arena+-+Fury+Stadium")
+        center/cover no-repeat;
+      border: 5px solid #ffd700;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .fighter {
+      width: 150px;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      transition: all 0.5s ease;
+    }
+
+    .fighter.left {
+      left: 10%;
+    }
+
+    .fighter.right {
+      right: 10%;
+      transform: scaleX(-1) translateY(-50%);
+    }
+
+    @keyframes attackLeft {
+      0% {
+        left: 10%;
+      }
+      50% {
+        left: 40%;
+      }
+      100% {
+        left: 10%;
+      }
+    }
+
+    @keyframes attackRight {
+      0% {
+        right: 10%;
+      }
+      50% {
+        right: 40%;
+      }
+      100% {
+        right: 10%;
+      }
+    }
+
+    .explosion {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 4em;
+      color: #ff0000;
+      animation: explode 1s ease-out;
+      opacity: 0;
+    }
+
+    @keyframes explode {
+      0% {
+        transform: translateX(-50%) scale(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(-50%) scale(2);
+        opacity: 0;
+      }
+    }
+
+    .result {
+      text-align: center;
+      font-size: 1.5em;
+      color: #ffd700;
+      margin-top: 20px;
+      opacity: 0;
+      animation: resultShow 2s ease-in-out forwards;
+    }
+
+    @keyframes resultShow {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      background: #ffd700;
+      border-radius: 50%;
+      width: 10px;
+      height: 10px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .arena {
+        height: 300px;
+      }
+      .fighter {
+        width: 100px;
+      }
+    }
+
+    /* Modal base */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-bg.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal {
+      background: #1a1a1a;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 90%;
+      padding: 1.5rem;
+      box-shadow: 0 0 20px #ffd700aa;
+      color: #fff;
+      position: relative;
+    }
+    .modal h2 {
+      font-size: 1.75rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      color: #ffd700;
+    }
+    .modal label {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+    }
+    .modal input,
+    .modal select {
+      width: 100%;
+      padding: 0.5rem;
+      margin-bottom: 1rem;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #222;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+    .modal input:focus,
+    .modal select:focus {
+      border-color: #ffd700;
+      box-shadow: 0 0 8px #ffd700aa;
+    }
+    .modal button {
+      width: 100%;
+      padding: 0.75rem;
+      background: #ff6b35;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .modal button:hover {
+      background: #ff4b00;
+    }
+    .modal .close-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.75rem;
+      font-size: 1.5rem;
+      color: #ffd700;
+      cursor: pointer;
+      font-weight: 900;
+      user-select: none;
+    }
+    .modal .switch-link {
+      text-align: center;
+      margin-top: -0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: #ccc;
+      cursor: pointer;
+      user-select: none;
+    }
+    .modal .switch-link:hover {
+      color: #ffd700;
+      text-decoration: underline;
+    }
+
+    /* EpicPoints */
+    #epicPointsDisplay {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: #222;
+      border: 2px solid #ffd700;
+      border-radius: 12px;
+      padding: 0.5rem 1rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #ffd700;
+      z-index: 60;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    #epicPointsDisplay i {
+      color: #ffb700;
+    }
+
+    /* Purchase packages */
+    .purchase-packages {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .package {
+      background: #333;
+      border-radius: 8px;
+      padding: 1rem;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .package:hover,
+    .package.selected {
+      border-color: #ffd700;
+      background: #444;
+    }
+    .package .price {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #ffd700;
+    }
+    .package .amount {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    /* Pix Payment Page Styles */
+    #pixPaymentPage {
+      background: #ff6b35;
+      color: white;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      font-family: Arial, sans-serif;
+    }
+    #pixPaymentPage h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      font-weight: 900;
+    }
+    #pixPaymentPage p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+    }
+    #pixCodeBox {
+      background: #fff;
+      color: #000;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      font-family: monospace;
+      font-size: 1.1rem;
+      user-select: all;
+      margin-bottom: 2rem;
+      max-width: 90vw;
+      word-break: break-word;
+    }
+    #copyPixBtn {
+      background: #222;
+      color: #ffd700;
+      border: none;
+      padding: 1rem 2rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    #copyPixBtn:hover {
+      background: #000;
+    }
+    #qrCodeImg {
+      margin-top: 2rem;
+      width: 300px;
+      height: 300px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px #ffd700aa;
+    }
+  </style>
+</head>
+<body>
+  <div id="particles" class="particles"></div>
+
+  <header class="hero">
+    <div class="hero-content">
+      <h1 class="text-4xl md:text-6xl font-bold mb-4">
+        Gerador de Vídeos de IA: Lutas Épicas
+      </h1>
+      <p class="text-lg md:text-xl">
+        Crie batalhas personalizadas entre personagens de animes, desenhos e
+        animações.
+      </p>
+    </div>
+  </header>
+
+  <main class="container mx-auto p-6">
+    <section class="mb-8">
+      <h2 class="text-2xl md:text-3xl font-semibold mb-4 text-center">
+        Personalize Sua Batalha
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div>
+          <label for="char1" class="block text-sm font-medium mb-2"
+            >Personagem 1 (esquerda)</label
+          >
+          <select
+            id="char1"
+            class="form-control w-full p-3 bg-gray-800 border border-gray-600 rounded-lg text-white"
+          >
+            <option value="">Selecione...</option>
+            <option value="Goku">Goku (Dragon Ball)</option>
+            <option value="Naruto">Naruto Uzumaki (Naruto)</option>
+            <option value="Spider-Man">Spider-Man (Marvel)</option>
+            <option value="Batman">Batman (DC)</option>
+            <option value="Sailor Moon">Sailor Moon (Sailor Moon)</option>
+            <option value="Simpson">Homer Simpson (Os Simpsons)</option>
+            <option value="Kirby">Kirby (Nintendo)</option>
+            <option value="Luffy">Monkey D. Luffy (One Piece)</option>
+            <option value="Pikachu">Pikachu (Pokemon)</option>
+          </select>
+          <input
+            type="text"
+            id="customChar1"
+            placeholder="Ou digite outro personagem..."
+            class="mt-2 form-control w-full p-3 bg-gray-800 border border-gray-600 rounded-lg text-white"
+          />
+        </div>
+        <div>
+          <label for="char2" class="block text-sm font-medium mb-2"
+            >Personagem 2 (direita)</label
+          >
+          <select
+            id="char2"
+            class="form-control w-full p-3 bg-gray-800 border border-gray-600 rounded-lg text-white"
+          >
+            <option value="">Selecione...</option>
+            <option value="Vegeta">Vegeta (Dragon Ball)</option>
+            <option value="Sasuke">Sasuke Uchiha (Naruto)</option>
+            <option value="Venom">Venom (Marvel)</option>
+            <option value="Superman">Superman (DC)</option>
+            <option value="Tuxedo Mask">Tuxedo Mask (Sailor Moon)</option>
+            <option value="Bart Simpson">Bart Simpson (Os Simpsons)</option>
+            <option value="Mario">Mario (Nintendo)</option>
+            <option value="Zoro">Roronoa Zoro (One Piece)</option>
+            <option value="Charmander">Charmander (Pokemon)</option>
+          </select>
+          <input
+            type="text"
+            id="customChar2"
+            placeholder="Ou digite outro personagem..."
+            class="mt-2 form-control w-full p-3 bg-gray-800 border border-gray-600 rounded-lg text-white"
+          />
+        </div>
+      </div>
+      <div class="mb-6">
+        <label for="arena" class="block text-sm font-medium mb-2"
+          >Cenário da Batalha</label
+        >
+        <select
+          id="arena"
+          class="form-control w-full p-3 bg-gray-800 border border-gray-600 rounded-lg text-white"
+        >
+          <option value="stadium">Estádio Urbano à Noite</option>
+          <option value="mountain">Montanha com Raios</option>
+          <option value="desert">Deserto com Tempestade</option>
+          <option value="space">Espaço Sideral</option>
+        </select>
+      </div>
+      <button
+        id="generateBtn"
+        class="generate-btn w-full p-4 rounded-lg text-white font-bold text-lg shadow-lg"
+      >
+        <i class="fas fa-bolt mr-2"></i>Gerar Batalha Épica
+      </button>
+    </section>
+
+    <section id="resultSection" class="hidden">
+      <h3 class="text-xl md:text-2xl font-semibold mb-4 text-center">
+        Vídeo Gerado: Batalha Simulada
+      </h3>
+      <div id="arena" class="arena mx-auto">
+        <div id="fighter1Container" class="fighter left">
+          <img
+            src="https://placehold.co/150x200/ffff00/black?text=Fighter+1+Sprite"
+            alt="Animated sprite of the first fighting character with dynamic poses, glowing aura, and fierce expression in vibrant anime style"
+          />
+        </div>
+        <div id="fighter2Container" class="fighter right">
+          <img
+            src="https://placehold.co/150x200/ff0000/black?text=Fighter+2+Sprite"
+            alt="Animated sprite of the second fighting character with dynamic poses, glowing aura, and fierce expression in vibrant cartoon style"
+          />
+        </div>
+        <div id="explosion" class="explosion">BOOM!</div>
+      </div>
+      <div id="resultText" class="result hidden">Carregando resultado...</div>
+    </section>
+  </main>
+
+  <footer class="text-center p-6 bg-gray-900 mt-12">
+    <p>© 2023 Gerador de Lutas Épicas AI. Criado para diversão e criatividade.</p>
+  </footer>
+
+  <!-- EpicPoints display -->
+  <div id="epicPointsDisplay" title="Seus EpicPoints">
+    <i class="fas fa-coins"></i> <span id="epicPointsValue">0</span> EpicPoints
+  </div>
+
+  <!-- Modal: Login / Register -->
+  <div
+    id="authModal"
+    class="modal-bg"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="authModalTitle"
+  >
+    <div class="modal" role="document">
+      <span class="close-btn" id="authModalClose" aria-label="Fechar">&times;</span>
+
+      <!-- Login form -->
+      <div id="loginForm
